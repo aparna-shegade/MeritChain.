@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeritChain Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .test-item { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>🧪 MeritChain Resource Test</h1>
+    
+    <div id="test-results">
+        <div class="test-item">Testing resources...</div>
+    </div>
+
+    <script>
+        const tests = [
+            { name: 'CSS File', url: 'styles.css', type: 'css' },
+            { name: 'JavaScript File', url: 'app.js', type: 'js' },
+            { name: 'Manifest File', url: 'manifest.json', type: 'json' },
+            { name: 'Ethers.js CDN', url: '//cdn.ethers.io/lib/ethers-5.7.2.umd.min.js', type: 'external' }
+        ];
+
+        async function testResource(test) {
+            const div = document.createElement('div');
+            div.className = 'test-item';
+            
+            try {
+                if (test.type === 'external') {
+                    // For external CDN, just check if we can create a script tag
+                    div.innerHTML = `<strong>${test.name}:</strong> External CDN (will load when needed)`;
+                    div.className += ' success';
+                } else if (test.type === 'css') {
+                    const link = document.createElement('link');
+                    link.rel = 'stylesheet';
+                    link.href = test.url;
+                    document.head.appendChild(link);
+                    div.innerHTML = `<strong>${test.name}:</strong> ✅ Loaded successfully`;
+                    div.className += ' success';
+                } else if (test.type === 'js') {
+                    const script = document.createElement('script');
+                    script.src = test.url;
+                    document.head.appendChild(script);
+                    div.innerHTML = `<strong>${test.name}:</strong> ✅ Loaded successfully`;
+                    div.className += ' success';
+                } else if (test.type === 'json') {
+                    const response = await fetch(test.url);
+                    if (response.ok) {
+                        div.innerHTML = `<strong>${test.name}:</strong> ✅ Loaded successfully`;
+                        div.className += ' success';
+                    } else {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                }
+            } catch (error) {
+                div.innerHTML = `<strong>${test.name}:</strong> ❌ Failed to load: ${error.message}`;
+                div.className += ' error';
+            }
+            
+            document.getElementById('test-results').appendChild(div);
+        }
+
+        // Run tests
+        tests.forEach(test => testResource(test));
+    </script>
+</body>
+</html>

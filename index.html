@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 MeritChain - Student Results & College Allocation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎓 MeritChain</h1>
+            <p>Student Results & College Allocation System</p>
+        </header>
+
+        <!-- MetaMask Connection -->
+        <div class="wallet-section">
+            <button id="connectWallet" class="btn btn-primary">🔗 Connect MetaMask</button>
+            <div id="walletInfo" class="wallet-info" style="display: none;">
+                <span id="accountAddress"></span>
+                <span id="userRole"></span>
+                <button id="disconnectWallet" class="btn btn-secondary">Disconnect</button>
+            </div>
+            
+            <!-- Network Status -->
+            <div class="network-status">
+                <span class="network-label">Network:</span>
+                <span id="networkStatus" class="network-badge">Not Connected</span>
+                <button id="switchNetwork" class="btn btn-small" style="display: none;">Switch to Monad</button>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="status-section">
+            <h3>System Status</h3>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Allocation Completed:</span>
+                    <span id="allocationStatus" class="status-badge pending">⏳ Pending</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Results Released:</span>
+                    <span id="resultsStatus" class="status-badge pending">⏳ Pending</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="dashboard" style="display: none;">
+            <h2>⚙️ Admin Dashboard</h2>
+            
+            <!-- Add Students Section -->
+            <div class="section">
+                <h3>📝 Add Students</h3>
+                <div class="form-group">
+                    <input type="text" id="studentAddress" placeholder="Student Wallet Address (0x...)" class="input">
+                    <input type="text" id="studentName" placeholder="Student Name" class="input">
+                    <input type="number" id="studentMarks" placeholder="Marks (0-100)" min="0" max="100" class="input">
+                    <input type="number" id="studentRank" placeholder="Rank" min="1" class="input">
+                    <button id="addStudent" class="btn btn-success">Add Student</button>
+                </div>
+            </div>
+
+            <!-- Bulk Upload Section -->
+            <div class="section">
+                <h3>📊 Bulk Upload Students</h3>
+                <textarea id="bulkStudents" placeholder="Format: address,name,marks,rank (one per line)&#10;Example:&#10;0x123...,John Doe,85,5&#10;0x456...,Jane Smith,92,2" class="textarea" rows="6"></textarea>
+                <button id="bulkUpload" class="btn btn-success">Upload Bulk Students</button>
+            </div>
+
+            <!-- Admin Actions Section -->
+            <div class="section">
+                <h3>🎯 Admin Actions</h3>
+                <div class="action-buttons">
+                    <button id="allocateSeats" class="btn btn-primary">🏆 Run Seat Allocation</button>
+                    <button id="releaseResults" class="btn btn-success">📢 Release Results</button>
+                </div>
+            </div>
+
+            <!-- Students List -->
+            <div class="section">
+                <h3>👥 Students List</h3>
+                <div id="studentsList" class="students-list">
+                    <p>No students added yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboard" class="dashboard" style="display: none;">
+            <h2>👨‍🎓 Student Dashboard</h2>
+            
+            <!-- Student Info -->
+            <div class="section">
+                <h3>📊 Your Information</h3>
+                <div id="studentInfo" class="student-info">
+                    <p>Loading student information...</p>
+                </div>
+            </div>
+
+            <!-- Preferences Section -->
+            <div class="section">
+                <h3>🎯 College Preferences</h3>
+                <div id="preferencesSection">
+                    <div class="college-selection">
+                        <label>1st Choice:</label>
+                        <select id="pref1" class="select">
+                            <option value="">Select College</option>
+                            <option value="1">Engineering College A (Capacity: 20)</option>
+                            <option value="2">Medical College B (Capacity: 15)</option>
+                            <option value="3">Arts College C (Capacity: 25)</option>
+                            <option value="4">Business College D (Capacity: 30)</option>
+                            <option value="5">Science College E (Capacity: 22)</option>
+                        </select>
+                    </div>
+                    <div class="college-selection">
+                        <label>2nd Choice:</label>
+                        <select id="pref2" class="select">
+                            <option value="">Select College</option>
+                            <option value="1">Engineering College A (Capacity: 20)</option>
+                            <option value="2">Medical College B (Capacity: 15)</option>
+                            <option value="3">Arts College C (Capacity: 25)</option>
+                            <option value="4">Business College D (Capacity: 30)</option>
+                            <option value="5">Science College E (Capacity: 22)</option>
+                        </select>
+                    </div>
+                    <div class="college-selection">
+                        <label>3rd Choice:</label>
+                        <select id="pref3" class="select">
+                            <option value="">Select College</option>
+                            <option value="1">Engineering College A (Capacity: 20)</option>
+                            <option value="2">Medical College B (Capacity: 15)</option>
+                            <option value="3">Arts College C (Capacity: 25)</option>
+                            <option value="4">Business College D (Capacity: 30)</option>
+                            <option value="5">Science College E (Capacity: 22)</option>
+                        </select>
+                    </div>
+                    <button id="submitPreferences" class="btn btn-primary">Submit Preferences</button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="section">
+                <h3>🎓 Allocation Results</h3>
+                <div id="allocationResults" class="allocation-results">
+                    <p>Results will be displayed here after admin releases them.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Public Results -->
+        <div id="publicResults" class="dashboard">
+            <h2>📊 Public Results</h2>
+            <div class="section">
+                <h3>🏫 College Information</h3>
+                <div id="collegesInfo" class="colleges-grid">
+                    <p>Loading college information...</p>
+                </div>
+            </div>
+            <div class="section">
+                <h3>👥 All Students</h3>
+                <div id="allStudents" class="all-students">
+                    <p>No students to display.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="messages" class="messages"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="//cdn.ethers.io/lib/ethers-5.7.2.umd.min.js" type="application/javascript"></script>
+    <script src="app.js"></script>
+</body>
+</html>
